@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HKU Clinic Information Navigator</title>
+<style>
+  :root {
+    --ink: #1a1a1a; --muted: #6b6b6b; --line: #e3e3e3;
+    --bg: #ffffff; --soft: #f7f7f5; --accent: #185FA5;
+    --ok: #0F6E56; --warn: #854F0B; --danger: #A32D2D;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 64px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink); background: var(--bg); line-height: 1.6;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 24px; font-weight: 650; margin: 0 0 6px; letter-spacing: -.01em; }
+  h2 { font-size: 18px; font-weight: 650; margin: 34px 0 8px; }
+  p { margin: 0 0 10px; }
+  .eyebrow {
+    font-size: 11px; font-weight: 650; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+  }
+  .hero { padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .lede { font-size: 15px; color: var(--muted); max-width: 720px; }
+  .links a { color: var(--accent); text-decoration: none; font-size: 13px; margin-right: 16px; }
+  .links a:hover { text-decoration: underline; }
+  .sub { font-size: 13px; color: var(--muted); margin: 0; }
+  .section { margin: 26px 0; }
+  .disclaimer {
+    font-size: 12.5px; color: var(--warn); background: #FAEEDA;
+    border: 1px solid #EFC98B; border-radius: 8px;
+    padding: 10px 12px; margin: 14px 0 18px;
+  }
+  .ask { display: flex; gap: 8px; margin-bottom: 14px; }
+  input[type=text] {
+    flex: 1; font-size: 14px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 8px; outline: none;
+    font-family: inherit; color: var(--ink);
+  }
+  input[type=text]:focus { border-color: var(--accent); }
+  button {
+    font-size: 14px; padding: 10px 18px; border: 0; border-radius: 8px;
+    background: var(--accent); color: #fff; cursor: pointer; font-family: inherit;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  .examples { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .chip {
+    font-size: 12px; padding: 5px 10px; border-radius: 999px;
+    background: var(--soft); border: 1px solid var(--line);
+    color: var(--muted); cursor: pointer;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .card {
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 20px; margin-bottom: 16px; display: none;
+  }
+  .card.show { display: block; }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 5px; margin-bottom: 12px;
+  }
+  .badge.answered { background: #E1F5EE; color: var(--ok); }
+  .badge.refused { background: #FCEBEB; color: var(--danger); }
+  .badge.insufficient_context { background: #FAEEDA; color: var(--warn); }
+  .answer { font-size: 14.5px; white-space: pre-wrap; margin: 0 0 14px; }
+  .label {
+    font-size: 11px; font-weight: 600; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--muted);
+    margin: 16px 0 8px;
+  }
+  ul.checklist { margin: 0; padding-left: 18px; font-size: 13.5px; }
+  ul.checklist li { margin-bottom: 6px; }
+  .src {
+    font-size: 12.5px; padding: 9px 11px; background: var(--soft);
+    border-radius: 8px; margin-bottom: 8px;
+  }
+  .src a { color: var(--accent); text-decoration: none; }
+  .src a:hover { text-decoration: underline; }
+  .src .quote { color: var(--muted); display: block; margin-top: 3px; }
+  .meta { font-size: 11.5px; color: var(--muted); margin-top: 14px; }
+  .err { color: var(--danger); font-size: 13px; }
+  .note { font-size: 12.5px; color: var(--muted); }
+  .pipeline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0 8px; }
+  .pipeline .box {
+    border: 1px solid var(--line); background: var(--soft);
+    padding: 7px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  }
+  .pipeline .arrow { color: var(--muted); font-size: 13px; }
+  .sample {
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px; background: var(--soft);
+  }
+  .sample .q { font-weight: 650; margin: 0 0 6px; }
+  .sample .a { margin: 0 0 6px; }
+  .sample .src { background: transparent; padding: 0; margin: 0; }
+  .scorecard {
+    display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 14px;
+  }
+  .scorecard .score { font-size: 34px; font-weight: 700; color: var(--ok); line-height: 1; }
+  .scorecard .detail { font-size: 13px; color: var(--muted); }
+  .evidence img {
+    max-width: 100%; border: 1px solid var(--line); border-radius: 10px;
+    display: block; margin-top: 8px;
+  }
+  pre {
+    background: #111827; color: #e5e7eb; padding: 14px 16px;
+    border-radius: 10px; overflow-x: auto; font-size: 12.5px; line-height: 1.55;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  ul.limits { margin: 0; padding-left: 18px; font-size: 13.5px; }
+  ul.limits li { margin-bottom: 5px; }
+  .footer {
+    border-top: 1px solid var(--line); margin-top: 38px; padding-top: 16px;
+    font-size: 12px; color: var(--muted);
+  }
+  .footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">AILT9019 · Group 56</div>
+    <h1>HKU Clinic Information Navigator</h1>
+    <p class="lede">A retrieval-grounded chatbot that answers practical questions about the HKU clinic using only official UHS pages.</p>
+    <p class="links">
+      <a href="#try">Live demo</a>
+      <a href="#evidence">Evaluation evidence</a>
+      <a href="https://github.com/taddyting-commitsbear/AILT9019_HKU_Clinic_Chatbot" target="_blank" rel="noopener">GitHub repository</a>
+      <a href="#run">Run locally</a>
+    </p>
+  </header>
+
+  <section class="section" id="try">
+    <h2>Try it</h2>
+    <p class="note">Ask about opening hours, location, fees, or appointment numbers. Answers are generated only from official UHS pages and include their sources.</p>
+
+    <div class="disclaimer">
+      Administrative information only. This tool does not diagnose, does not give medical
+      advice, and cannot book appointments. In an emergency, go to the nearest A&amp;E or call 999.
+    </div>
+
+    <div class="ask">
+      <input id="q" type="text" placeholder="e.g. What are the opening hours?" autocomplete="off">
+      <button id="go">Ask</button>
+    </div>
+
+    <div class="examples" id="examples"></div>
+
+    <div class="card" id="card">
+      <div class="badge" id="badge"></div>
+      <p class="answer" id="answer"></p>
+      <div id="checklistBlock" style="display:none">
+        <div class="label">Remember before you go</div>
+        <ul class="checklist" id="checklist"></ul>
+      </div>
+      <div id="sourcesBlock" style="display:none">
+        <div class="label">Sources</div>
+        <div id="sources"></div>
+      </div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </section>
+
+  <section class="section" id="problem">
+    <h2>The problem</h2>
+    <p>The official University Health Service website holds a large amount of information: opening hours, location, consultation fees, appointment numbers, and eligibility rules. For a student who is unwell or in a hurry, that information is spread across many subpages, so a simple question can take far too long to answer.</p>
+    <p>This project turns those pages into a small question-answering service. It is for HKU students and staff who need practical, administrative answers before a visit — not medical advice.</p>
+  </section>
+
+  <section class="section" id="how">
+    <h2>What it does and how it works</h2>
+    <p>The system retrieves relevant passages from a crawled copy of the UHS website, asks a language model to answer only from those passages, and then verifies that the answer is grounded in the retrieved sources.</p>
+    <div class="pipeline">
+      <span class="box">Question</span><span class="arrow">→</span>
+      <span class="box">Retriever</span><span class="arrow">→</span>
+      <span class="box">DeepSeek LLM</span><span class="arrow">→</span>
+      <span class="box">Citation verifier</span><span class="arrow">→</span>
+      <span class="box">Answer + checklist + sources</span>
+    </div>
+    <p class="note">The current corpus covers 81 of 106 UHS pages and is split into 119 retrieval chunks. Audience filtering keeps staff-only policy out of student answers, and a deterministic refusal gate handles booking, diagnosis, and personal coverage requests without calling the model.</p>
+  </section>
+
+  <section class="section" id="success">
+    <h2>What a successful run looks like</h2>
+    <div class="sample">
+      <p class="q">Q: What are the opening hours of the HKU clinic?</p>
+      <p class="a">A: The UHS clinic is open Monday to Friday, 9:00am–1:00pm and 2:00pm–5:45pm. It is closed on Saturday, Sunday, public holidays and University holidays [S2].</p>
+      <p class="src">Source: University Health Service | HKU · retrieved 2026-10-17</p>
+    </div>
+    <p class="note" style="margin-top:10px">The live demo above performs the same workflow on any question you type.</p>
+  </section>
+
+  <section class="section evidence" id="evidence">
+    <h2>Evidence of operation</h2>
+    <div class="scorecard">
+      <div class="score">12/12</div>
+      <div class="detail">evaluation questions passed<br>6/6 in-scope · 3/3 multi-hop · 3/3 refusal</div>
+    </div>
+    <p class="note">Latest run: provider <code>deepseek</code>, audience <code>student</code>, corpus <code>webcrawl</code> (119 chunks).</p>
+    <a href="eval_12_12.png" target="_blank" rel="noopener">
+      <img src="eval_12_12.png" alt="Evaluation results table: 12 out of 12 passed">
+    </a>
+  </section>
+
+  <section class="section" id="run">
+    <h2>Run it locally</h2>
+    <pre><code>git clone https://github.com/taddyting-commitsbear/AILT9019_HKU_Clinic_Chatbot.git
+cd AILT9019_HKU_Clinic_Chatbot
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env             # set DEEPSEEK_API_KEY in .env
+uvicorn app.web_server:app --host 0.0.0.0 --port 8080</code></pre>
+    <p class="note">Open <code>http://localhost:8080</code>. The live deployment runs the same command on port 8080.</p>
+  </section>
+
+  <section class="section" id="limits">
+    <h2>Limits and ethics</h2>
+    <ul class="limits">
+      <li>The retriever is a lightweight keyword-based stand-in, not a full vector index.</li>
+      <li>25 of 106 UHS pages are not yet in the crawl, and the corpus can become stale.</li>
+      <li>The system cannot verify personal eligibility or insurance coverage.</li>
+      <li>It refuses diagnosis, booking, and personal coverage requests instead of guessing.</li>
+    </ul>
+    <p class="note" style="margin-top:10px">This is a student project, not an official HKU service. It uses publicly available UHS pages; no personal data is stored. AI-generated answers are grounded in cited sources, and the report includes the full ethics and AI-use disclosure.</p>
+  </section>
+
+  <footer class="footer">
+    AILT9019 Group 56 · <a href="https://github.com/taddyting-commitsbear/AILT9019_HKU_Clinic_Chatbot" target="_blank" rel="noopener">GitHub repository</a> (private; course staff have access)
+  </footer>
+</div>
+
+<script>
+const API = "https://ricwiki.xyz/ask";
+
+const examples = [
+  "What are the opening hours of the HKU clinic?",
+  "Where is the clinic located?",
+  "How do I use my HKU medical benefits as a student?",
+  "Is the HK$280 consultation fee something I need to pay?",
+  "Can you book me an appointment for tomorrow?"
+];
+
+const ex = document.getElementById("examples");
+examples.forEach(t => {
+  const c = document.createElement("span");
+  c.className = "chip";
+  c.textContent = t;
+  c.onclick = () => { document.getElementById("q").value = t; ask(); };
+  ex.appendChild(c);
+});
+
+const $ = id => document.getElementById(id);
+
+async function ask() {
+  const question = $("q").value.trim();
+  if (!question) return;
+
+  $("go").disabled = true;
+  $("go").textContent = "Asking...";
+  $("card").classList.remove("show");
+
+  try {
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    render(await res.json());
+  } catch (e) {
+    $("card").classList.add("show");
+    $("badge").className = "badge refused";
+    $("badge").textContent = "error";
+    $("answer").innerHTML = '<span class="err">The service is temporarily unavailable. Please try again.</span>';
+    $("checklistBlock").style.display = "none";
+    $("sourcesBlock").style.display = "none";
+    $("meta").textContent = String(e);
+  } finally {
+    $("go").disabled = false;
+    $("go").textContent = "Ask";
+  }
+}
+
+function render(d) {
+  $("card").classList.add("show");
+  $("badge").className = "badge " + d.status;
+  $("badge").textContent = d.status.replace("_", " ");
+  $("answer").textContent = d.answer;
+
+  if (d.checklist && d.checklist.length) {
+    $("checklistBlock").style.display = "block";
+    $("checklist").innerHTML = "";
+    d.checklist.forEach(item => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      $("checklist").appendChild(li);
+    });
+  } else {
+    $("checklistBlock").style.display = "none";
+  }
+
+  if (d.citations && d.citations.length) {
+    $("sourcesBlock").style.display = "block";
+    $("sources").innerHTML = "";
+    d.citations.forEach(c => {
+      const div = document.createElement("div");
+      div.className = "src";
+      const a = document.createElement("a");
+      a.href = c.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "[" + c.marker + "] " + (c.page_title || c.url);
+      const q = document.createElement("span");
+      q.className = "quote";
+      q.textContent = '"' + c.quote.slice(0, 160) + (c.quote.length > 160 ? "..." : "") + '"';
+      div.appendChild(a);
+      div.appendChild(q);
+      if (c.fetched_at) {
+        const f = document.createElement("span");
+        f.className = "quote";
+        f.textContent = "Retrieved " + c.fetched_at;
+        div.appendChild(f);
+      }
+      $("sources").appendChild(div);
+    });
+  } else {
+    $("sourcesBlock").style.display = "none";
+  }
+
+  $("meta").textContent = d.model + " - " + d.latency_ms + " ms" +
+    (d.handoff ? " - hand-off: " + d.handoff : "");
+}
+
+$("go").onclick = ask;
+$("q").addEventListener("keydown", e => { if (e.key === "Enter") ask(); });
+</script>
+</body>
+</html>
