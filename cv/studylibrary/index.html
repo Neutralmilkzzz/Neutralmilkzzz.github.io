@@ -9,7 +9,7 @@ button,input,select{font:inherit;color:inherit;background:white;border:1px solid
 </style>
 <header><a href="/">← NEUTRALMILKZZZ</a><span>STUDY LIBRARY / 01</span></header>
 <h1>RECAP 函数速查</h1>
-<p class="dim">从一帧观测到 Advantage 标签。先搜 <b>label_clean_pi1.py</b> 看入口，或搜 <b>shift</b> 看未来价值怎么对齐。</p>
+<p class="dim">按“标注入口 → 数据 → 价值模型 → 训练 → 校验 → Advantage → 策略视图”的路线读。下面调用列表也按这个顺序排列，展开后可跳到具体源码行。</p>
 <details><summary>怎么读这份清单 · 扫描范围与局限</summary>
 <p>基于本地 robotwin-recap-20261211 的 <span id="filecount"></span> 个 Python 文件。核心范围取标注、数据、模型、训练、校验、策略视图及优势计算这 8 个文件。全项目包含随附依赖、示例和测试，可按目录筛选。默认只列第三方库和 Python 标准库，项目模块另选。</p>
 <p>按 Python 语法树提取显式调用，合并导入别名，包含构造器及能推断类型的部分方法。单纯导入、类型标注、内置函数和未解析的动态调用不收录。静态调用点包括条件分支，不代表训练时执行次数。对象类型、可选依赖的归属可能有误。</p>
@@ -20,20 +20,24 @@ button,input,select{font:inherit;color:inherit;background:white;border:1px solid
 const $=s=>document.querySelector(s),el=(tag,txt,cls)=>{let a=document.createElement(tag);if(txt!=null)a.textContent=txt;if(cls)a.className=cls;return a},btn=(t,cb,cl)=>{let a=el('button',t,cl);a.onclick=cb;return a};
 let scope=0,files,rows,pos=0,per=35,timer;
 const scopes=['核心 8 文件','整个项目','config','RLinf','RoboTwin','.vendor','review','migration'];
+const fileOrder=['config/label_clean_pi1.py','config/label_robo_value.py','config/robo_value_data.py','config/robo_value_model.py','config/train_robo_value.py','config/verify_value_release.py','RLinf/rlinf/algorithms/offline/process/advantage.py','config/robo_value_policy_view.py'];
+const stepOrder=['标注入口','数据加载与 Advantage 计算','数据结构与校验','价值模型','训练','发布校验','RLinf Advantage','策略视图'];
+const rankFile=i=>{let n=fileOrder.indexOf(files[i]);return n<0?1000:n};
 function match(i){return scope===0?i<8:scope===1||files[i].startsWith(scopes[scope]+'/')}
 function select(){pos=0;[...$('#scopes').children].forEach((x,i)=>x.className=i===scope?'on':'');let type=$('#kind').value;let libs=new Set;rows.forEach(([k,t,d])=>{if((type?t===type:t!=='项目模块')&&d.some(x=>match(x[0])))libs.add(k.split('.')[0])});$('#lib').replaceChildren(new Option('全部库名',''),...[...libs].sort((x,y)=>x.localeCompare(y)).map(x=>new Option(x,x)));draw()}
 function draw(){
 let key=$('#q').value.toLowerCase().trim().split(/\s+/),lib=$('#lib').value,type=$('#kind').value;
 let list=[];for(let [k,t,d,v] of rows){let l=k.split('.')[0];if((type?t!==type:t==='项目模块')||(lib&&lib!==l))continue;
 let common=(k+' '+v).toLowerCase();let u=d.filter(([i,n,h,s,fn,act])=>match(i)&&key.every(x=>common.includes(x)||(files[i]+' '+s+' '+fn+' '+act).toLowerCase().includes(x)));if(u.length)list.push([k,t,u,v,l])}
-list.sort((a,b)=>a[4].localeCompare(b[4])||a[0].localeCompare(b[0]));
+list.sort((a,b)=>{let ar=Math.min(...a[2].map(x=>rankFile(x[0]))),br=Math.min(...b[2].map(x=>rankFile(x[0])));return ar-br||a[4].localeCompare(b[4])||a[0].localeCompare(b[0])});
 let pages=Math.max(1,Math.ceil(list.length/per));pos=Math.min(pos,pages-1);
 $('#count').textContent=new Set(list.map(x=>x[4])).size+' 个模块 · '+list.length+' 个调用项 · '+list.reduce((n,r)=>n+r[2].reduce((s,x)=>s+x[2],0),0)+' 处调用';
 $('#page').textContent=(pos+1)+' / '+pages;
 let main=$('main');main.replaceChildren();if(!list.length)main.append(el('p','没有匹配项。可切换到「整个项目」或清空搜索。'));
 for(let [k,t,u,v,l] of list.slice(pos*per,(pos+1)*per)){
+u.sort((a,b)=>rankFile(a[0])-rankFile(b[0])||a[1]-b[1]);
 let art=el('article'),aside=el('aside',l),div=el('div'),[i,line,num,s,fn,act]=u[0],name=k.split('.').pop(),det=el('details');
-aside.append(el('small',t));art.append(aside,div);
+let step=rankFile(i);aside.append(el('small',t));if(step<stepOrder.length)aside.append(el('small','学习 '+(step+1)+' · '+stepOrder[step]));art.append(aside,div);
 let call=name+'('+s+')';
 div.append(el('h2',k),el('p',v?v+'。':(fn?'在 '+fn+' 中':'此处')+(s?'按下方顺序传参':'不传参数')+'，'+(act.startsWith('调用位置')||act==='位于模块顶层'?'调用 '+name:act)+'。'),el('code',call));
 det.append(el('summary',files[i].split('/').pop()+':'+line+'  ·  '+u.length+' 个文件  /  查看调用位置'));
