@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RECAP 函数速查 · Study Library</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1050px;padding:0 24px 60px;color:#192f31;background:#fafaf6;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+header{display:flex;justify-content:space-between;border-bottom:1px solid #cad6ce;padding:24px 0;font:600 12px monospace;letter-spacing:.12em}a{color:inherit;text-decoration:none}h1{font-size:clamp(30px,5vw,48px);line-height:1.15;letter-spacing:-.04em;margin:34px 0 10px}p{margin:5px 0 12px}small,.dim,summary{color:#536866}small{font-size:13px}nav{display:flex;gap:7px;flex-wrap:wrap;margin-top:20px}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #c8d4cd;border-radius:8px;padding:8px 12px;min-width:0}button,summary,select{cursor:pointer}button:hover,button.on{background:#155b50;color:white;border-color:#155b50}section{position:sticky;top:0;background:#fafaf6;padding:12px 0 10px;border-bottom:1px solid #c8d4cd;z-index:1}form{display:grid;grid-template-columns:1fr 175px 175px;gap:8px;margin-bottom:9px}#stat{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#456560}article{display:grid;grid-template-columns:155px minmax(0,1fr);padding:20px 0;border-bottom:1px solid #d8ded7;gap:12px}aside{color:#17665a;font:600 14px/1.7 monospace;overflow-wrap:anywhere}aside small{display:block;font-weight:400}h2,code,.link{font-family:Consolas,monospace;overflow-wrap:anywhere}h2{font-size:17px;margin:0;line-height:1.5}code{background:#e9f0eb;color:#134a42;padding:5px 9px;border-radius:5px;display:inline-block;white-space:pre-wrap;font-size:14px;max-width:100%}summary{margin:7px 0;font-size:13px;overflow-wrap:anywhere}.link{font-size:13px;margin:3px 0;display:block;text-align:left;border:none;background:transparent;color:#17665a;padding:4px}footer{display:flex;justify-content:center;gap:14px;padding:24px;align-items:center}#tip{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#173c35;color:white;border-radius:10px;padding:8px 16px;z-index:3}#tip:empty{display:none}details p{font-size:14px;color:#526766}i{font-style:normal;color:#a94e30}
+@media(max-width:650px){body{padding:0 16px 40px}article{grid-template-columns:1fr;gap:4px}aside small{display:inline;margin-left:10px}form{grid-template-columns:1fr 1fr}input{grid-column:1/-1}button,select{padding:7px 9px;font-size:14px}input{font-size:16px}header{letter-spacing:.04em}h2{font-size:16px}#stat{font-size:12px}}
+</style>
+<header><a href="/">← NEUTRALMILKZZZ</a><span>STUDY LIBRARY / 01</span></header>
+<h1>RECAP 函数速查</h1>
+<p class="dim">从一帧观测到 Advantage 标签。先搜 <b>label_clean_pi1.py</b> 看入口，或搜 <b>shift</b> 看未来价值怎么对齐。</p>
+<details><summary>怎么读这份清单 · 扫描范围与局限</summary>
+<p>基于本地 robotwin-recap-20261211 的 <span id="filecount"></span> 个 Python 文件。核心范围取标注、数据、模型、训练、校验、策略视图及优势计算这 8 个文件。全项目包含随附依赖、示例和测试，可按目录筛选。默认只列第三方库和 Python 标准库，项目模块另选。</p>
+<p>按 Python 语法树提取显式调用，合并导入别名，包含构造器及能推断类型的部分方法。单纯导入、类型标注、内置函数和未解析的动态调用不收录。静态调用点包括条件分支，不代表训练时执行次数。对象类型、可选依赖的归属可能有误。</p>
+<p>示意保留参数顺序和关键字，str 代替字符串，expr 代替表达式，result 代替内层结果，… 表示省略。以源码为准。展开出处后点击路径复制，在本地项目按 Ctrl+P 粘贴即可跳转。</p></details>
+<nav id="scopes"></nav><section><form onsubmit="return false"><input id="q" type="search" placeholder="搜索函数、中文用法、文件名…" aria-label="搜索"><select id="kind" aria-label="来源"><option value="">全部库</option><option>第三方库</option><option>标准库</option><option>项目模块</option></select><select id="lib" aria-label="库名"></select></form>
+<div id="stat"><span id="count">正在读取索引…</span><span id="page"></span></div></section><main></main><footer></footer><div role="status" id="tip"></div>
+<script>
+const $=s=>document.querySelector(s),el=(tag,txt,cls)=>{let a=document.createElement(tag);if(txt!=null)a.textContent=txt;if(cls)a.className=cls;return a},btn=(t,cb,cl)=>{let a=el('button',t,cl);a.onclick=cb;return a};
+let scope=0,files,rows,pos=0,per=35,timer;
+const scopes=['核心 8 文件','整个项目','config','RLinf','RoboTwin','.vendor','review','migration'];
+function match(i){return scope===0?i<8:scope===1||files[i].startsWith(scopes[scope]+'/')}
+function select(){pos=0;[...$('#scopes').children].forEach((x,i)=>x.className=i===scope?'on':'');let type=$('#kind').value;let libs=new Set;rows.forEach(([k,t,d])=>{if((type?t===type:t!=='项目模块')&&d.some(x=>match(x[0])))libs.add(k.split('.')[0])});$('#lib').replaceChildren(new Option('全部库名',''),...[...libs].sort((x,y)=>x.localeCompare(y)).map(x=>new Option(x,x)));draw()}
+function draw(){
+let key=$('#q').value.toLowerCase().trim().split(/\s+/),lib=$('#lib').value,type=$('#kind').value;
+let list=[];for(let [k,t,d,v] of rows){let l=k.split('.')[0];if((type?t!==type:t==='项目模块')||(lib&&lib!==l))continue;
+let common=(k+' '+v).toLowerCase();let u=d.filter(([i,n,h,s,fn,act])=>match(i)&&key.every(x=>common.includes(x)||(files[i]+' '+s+' '+fn+' '+act).toLowerCase().includes(x)));if(u.length)list.push([k,t,u,v,l])}
+list.sort((a,b)=>a[4].localeCompare(b[4])||a[0].localeCompare(b[0]));
+let pages=Math.max(1,Math.ceil(list.length/per));pos=Math.min(pos,pages-1);
+$('#count').textContent=new Set(list.map(x=>x[4])).size+' 个模块 · '+list.length+' 个调用项 · '+list.reduce((n,r)=>n+r[2].reduce((s,x)=>s+x[2],0),0)+' 处调用';
+$('#page').textContent=(pos+1)+' / '+pages;
+let main=$('main');main.replaceChildren();if(!list.length)main.append(el('p','没有匹配项。可切换到「整个项目」或清空搜索。'));
+for(let [k,t,u,v,l] of list.slice(pos*per,(pos+1)*per)){
+let art=el('article'),aside=el('aside',l),div=el('div'),[i,line,num,s,fn,act]=u[0],name=k.split('.').pop(),det=el('details');
+aside.append(el('small',t));art.append(aside,div);
+let call=name+'('+s+')';
+div.append(el('h2',k),el('p',v?v+'。':(fn?'在 '+fn+' 中':'此处')+(s?'按下方顺序传参':'不传参数')+'，'+(act.startsWith('调用位置')||act==='位于模块顶层'?'调用 '+name:act)+'。'),el('code',call));
+det.append(el('summary',files[i].split('/').pop()+':'+line+'  ·  '+u.length+' 个文件  /  查看调用位置'));
+det.ontoggle=()=>{if(!det.open||det.children.length>1)return;for(let [j,n,h,args,caller,action] of u){
+let path=files[j]+':'+n;
+det.append(btn(path,async()=>{try{await navigator.clipboard.writeText(path);$('#tip').textContent='已复制路径，回 VS Code 按 Ctrl+P 粘贴'}catch{$('#tip').textContent=path}clearTimeout(timer);timer=setTimeout(()=>$('#tip').textContent='',3000)},'link'),el('small',(caller||'模块顶层')+' · '+action+' · '+h+' 处，显示首处'),el('br'))}}
+div.append(det);main.append(art)}
+let jump=n=>{pos=n;draw();$('section').scrollIntoView()};let prev=btn('← 上一页',()=>jump(pos-1)),next=btn('下一页 →',()=>jump(pos+1));prev.disabled=!pos;next.disabled=pos+1>=pages;$('footer').replaceChildren(prev,el('small',(pos+1)+' / '+pages),next)}
+fetch('./calls.json').then(r=>r.json()).then(data=>{[files,rows]=data;$('#filecount').textContent=files.length;scopes.forEach((s,i)=>$('#scopes').append(btn(s,()=>{scope=i;select()})));$('#kind').onchange=select;$('#q').oninput=$('#lib').onchange=()=>{pos=0;draw()};select()}).catch(()=>$('#count').textContent='读取失败，请刷新页面。')
+</script></html>
